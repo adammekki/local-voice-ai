@@ -55,18 +55,31 @@ services:
       - agent_network
 
   llama_cpp:
-    image: ghcr.io/ggml-org/llama.cpp:server
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     command:
       - --host
       - 0.0.0.0
       - --port
       - "11434"
       - --hf-repo
-      - "${LLAMA_HF_REPO:-unsloth/Qwen3-4B-Instruct-2507-GGUF}"
+      - "Qwen/Qwen3-VL-8B-Instruct-GGUF"
+      - --hf-file
+      - "Qwen3VL-8B-Instruct-Q4_K_M.gguf"
+      - --mmproj
+      - "/models/llama.cpp/Qwen3-VL-8B-Instruct-mmproj-f16.gguf"
       - --alias
-      - "${LLAMA_MODEL_ALIAS:-qwen3-4b}"
+      - "qwen3-vl:8b"
       - --ctx-size
       - "${LLAMA_CTX_SIZE:-16384}"
+      - --n-gpu-layers
+      - "99"
     ports:
       - "${LLAMA_HOST_PORT:-11436}:11434"
     volumes:
